@@ -18,14 +18,6 @@ const fadeUp = {
   })
 }
 
-// ─── Web3Forms access key ───
-// Get your FREE access key:
-//   1. Go to https://web3forms.com
-//   2. Enter your email: parvinbavin145@gmail.com
-//   3. Check your inbox for the access key
-//   4. Paste it below
-const WEB3FORMS_KEY = 'YOUR_ACCESS_KEY_HERE'
-
 const Contact = () => {
   const ref    = useRef(null)
   const inView = useInView(ref, { once: true, margin: '-60px' })
@@ -50,35 +42,28 @@ const Contact = () => {
     setErrors(errs)
     if (Object.keys(errs).length > 0) return
 
-    // If key hasn't been set yet, fall back to mailto
-    if (WEB3FORMS_KEY === 'YOUR_ACCESS_KEY_HERE') {
-      const mailto = `mailto:parvinbavin145@gmail.com?subject=${encodeURIComponent(form.subject)}&body=${encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`)}`
-      window.location.href = mailto
-      setStatus('success')
-      setForm({ name: '', email: '', subject: '', message: '' })
-      setTimeout(() => setStatus(''), 5000)
-      return
-    }
-
     setStatus('sending')
 
     try {
-      const res = await fetch('https://api.web3forms.com/submit', {
+      const res = await fetch('https://formsubmit.co/ajax/parvinbavin145@gmail.com', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
         body: JSON.stringify({
-          access_key: WEB3FORMS_KEY,
-          name:       form.name,
-          email:      form.email,
-          subject:    form.subject,
-          message:    form.message,
-          from_name:  'Portfolio Contact Form',
+          name:     form.name,
+          email:    form.email,
+          _replyto: form.email,
+          _subject: `Portfolio Contact: ${form.subject}`,
+          message:  form.message,
+          _template: 'table',
         }),
       })
 
       const data = await res.json()
 
-      if (data.success) {
+      if (res.ok && (data.success === true || data.success === 'true')) {
         setStatus('success')
         setForm({ name: '', email: '', subject: '', message: '' })
         setTimeout(() => setStatus(''), 6000)
