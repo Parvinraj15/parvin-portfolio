@@ -1,0 +1,208 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Fonts are loaded via <link> in index.html ── */
+
+/* ─────────────── Reset ─────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 80px;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+  background-color: #1A0505;
+  color: #FFFFFF;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ─────────────── Scrollbar ─────────────── */
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: #1A0505; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #FF4444, #CC0000);
+  border-radius: 999px;
+}
+
+/* ─────────────── Font classes ─────────────── */
+.font-outfit        { font-family: 'Outfit', sans-serif; }
+.font-jakarta       { font-family: 'Plus Jakarta Sans', sans-serif; }
+.font-code          { font-family: 'Fira Code', monospace; }
+
+/* override Tailwind font-space / font-sora with better fonts */
+.font-space { font-family: 'Outfit', sans-serif; }
+.font-sora  { font-family: 'Plus Jakarta Sans', sans-serif; }
+
+/* ─────────────── Gradient text ─────────────── */
+.gradient-text {
+  background: linear-gradient(135deg, #FF4444 0%, #FF8C00 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ─────────────── Glass ─────────────── */
+.glass {
+  background: rgba(40, 8, 8, 0.6);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.glass-card {
+  background: rgba(40, 8, 8, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 18px;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease;
+}
+
+.glass-card:hover {
+  border-color: rgba(255, 68, 68, 0.22);
+  box-shadow: 0 12px 40px rgba(255, 68, 68, 0.08), 0 0 0 1px rgba(255, 68, 68, 0.06);
+  transform: translateY(-5px);
+}
+
+/* ─────────────── Animated background ─────────────── */
+.animated-bg {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0; pointer-events: none; overflow: hidden;
+}
+
+.animated-bg::before {
+  content: '';
+  position: absolute; top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background:
+    radial-gradient(ellipse at 15% 50%, rgba(255,68,68,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 85% 15%, rgba(200,0,0,0.05)  0%, transparent 50%),
+    radial-gradient(ellipse at 55% 85%, rgba(255,68,68,0.03) 0%, transparent 50%);
+  animation: bgDrift 24s ease-in-out infinite;
+}
+
+@keyframes bgDrift {
+  0%, 100% { transform: translate(0,  0)   scale(1);    }
+  33%       { transform: translate(2%, -3%) scale(1.02); }
+  66%       { transform: translate(-2%, 2%) scale(0.98); }
+}
+
+/* ─────────────── Sections ─────────────── */
+.section-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 100px 24px;
+  position: relative;
+  z-index: 1;
+}
+
+.section-heading {
+  font-family: 'Outfit', sans-serif;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.section-subheading {
+  color: #A0AAB8;
+  text-align: center;
+  max-width: 580px;
+  margin: 0 auto 3.5rem;
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+/* ─────────────── Buttons ─────────────── */
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 28px;
+  background: linear-gradient(135deg, #FF4444, #CC0000);
+  color: #fff;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: 0.01em;
+  border-radius: 14px;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  text-decoration: none;
+  box-shadow: 0 4px 20px rgba(255,68,68,0.3);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(255,68,68,0.4);
+}
+.btn-primary:active { transform: translateY(0); }
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 13px 28px;
+  background: transparent;
+  color: #FF4444;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: 0.01em;
+  border-radius: 14px;
+  border: 1.5px solid rgba(255,68,68,0.4);
+  cursor: pointer;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: all 0.25s ease;
+}
+.btn-outline:hover {
+  background: rgba(255,68,68,0.08);
+  border-color: #FF4444;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(255,68,68,0.15);
+}
+
+/* ─────────────── Timeline ─────────────── */
+.timeline { position: relative; padding-left: 42px; }
+.timeline::before {
+  content: '';
+  position: absolute; left: 15px; top: 0; bottom: 0;
+  width: 2px;
+  background: linear-gradient(180deg, #FF4444 0%, #FF8C00 60%, transparent 100%);
+}
+.timeline-item { position: relative; margin-bottom: 2.5rem; }
+.timeline-dot {
+  position: absolute; left: -35px; top: 8px;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #FF4444, #CC0000);
+  border: 3px solid #1A0505;
+  box-shadow: 0 0 10px rgba(255,68,68,0.5);
+  z-index: 2;
+}
+
+/* ─────────────── Tech tag ─────────────── */
+.tech-tag {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  background: rgba(255,68,68,0.08);
+  color: #FF6B6B;
+  border: 1px solid rgba(255,68,68,0.18);
+  font-family: 'Fira Code', monospace;
+}
+
+/* ─────────────── Responsive ─────────────── */
+@media (max-width: 768px) {
+  .section-container { padding: 70px 16px; }
+  .section-heading   { font-size: 1.8rem; }
+}

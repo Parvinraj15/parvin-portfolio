@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <!-- Main gradient cyan to purple -->
+    <linearGradient id="mainGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#00D4FF"/>
+      <stop offset="100%" stop-color="#7C5CFC"/>
+    </linearGradient>
+    <!-- Glow filter -->
+    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <filter id="outerGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <!-- Background gradient -->
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#0D1220"/>
+      <stop offset="100%" stop-color="#080B12"/>
+    </linearGradient>
+    <!-- Border gradient -->
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%"   stop-color="#00D4FF" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#7C5CFC" stop-opacity="0.6"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background rounded square -->
+  <rect width="200" height="200" rx="40" ry="40" fill="url(#bgGrad)"/>
+
+  <!-- Border ring -->
+  <rect x="3" y="3" width="194" height="194" rx="37" ry="37"
+        fill="none" stroke="url(#borderGrad)" stroke-width="2" opacity="0.8"/>
+
+  <!-- Subtle inner glow at top -->
+  <ellipse cx="100" cy="40" rx="80" ry="30" fill="#00D4FF" opacity="0.04"/>
+
+  <!-- Left angle bracket < -->
+  <text x="22" y="122" font-family="'Courier New', monospace" font-weight="700"
+        font-size="52" fill="#00D4FF" opacity="0.35" filter="url(#glow)">&lt;</text>
+
+  <!-- Right angle bracket > -->
+  <text x="143" y="122" font-family="'Courier New', monospace" font-weight="700"
+        font-size="52" fill="#7C5CFC" opacity="0.35" filter="url(#glow)">&gt;</text>
+
+  <!-- MP letters — main focal point -->
+  <!-- M -->
+  <text x="100" y="118"
+        font-family="'Arial Black', 'Impact', sans-serif"
+        font-weight="900"
+        font-size="66"
+        text-anchor="middle"
+        fill="url(#mainGrad)"
+        filter="url(#glow)"
+        letter-spacing="-2">MP</text>
+
+  <!-- Underline accent bar -->
+  <rect x="52" y="128" width="96" height="3" rx="1.5"
+        fill="url(#mainGrad)" opacity="0.9"/>
+
+  <!-- Dot accent -->
+  <circle cx="100" cy="145" r="3" fill="#00D4FF" opacity="0.7" filter="url(#glow)"/>
+
+  <!-- Tagline text -->
+  <text x="100" y="168" font-family="'Arial', sans-serif" font-weight="400"
+        font-size="10" text-anchor="middle" fill="#A0AAB8" letter-spacing="2">DEVELOPER</text>
+</svg>
