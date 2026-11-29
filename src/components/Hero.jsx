@@ -4,6 +4,7 @@ import { SiOpenjdk, SiSpringboot, SiReact, SiMysql, SiJavascript } from 'react-i
 import { useState } from 'react'
 import profileImg from '../assets/profile.jpg'
 import Logo from './Logo'
+import AiProfileBackdrop from './AiProfileBackdrop'
 
 const floatingTech = [
   { label: 'Java',        Icon: SiOpenjdk },
@@ -79,6 +80,9 @@ const Hero = () => {
           transition={{ duration: 0.7, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
           className="relative mb-10"
         >
+          {/* AI Neural-Circuit Background Visual */}
+          <AiProfileBackdrop />
+
           {/* Spinning ring */}
           <motion.div
             animate={{ rotate: 360 }}
