@@ -4,7 +4,7 @@ import Logo from './Logo'
 
 const socials = [
   { icon: Linkedin, href: 'https://www.linkedin.com/in/parvin-m-37359236b/', label: 'LinkedIn' },
-  { icon: Github,   href: 'https://github.com/', label: 'GitHub' },
+  { icon: Github,   href: 'https://github.com/Parvinraj15', label: 'GitHub' },
   { icon: Mail,     href: 'mailto:parvinbavin145@gmail.com', label: 'Email' },
 ]
 
