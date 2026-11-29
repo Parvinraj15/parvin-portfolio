@@ -10,16 +10,16 @@ const Logo = ({ size = 40, className = '' }) => (
   >
     <defs>
       <linearGradient id="logoMain" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%"   stopColor="#00D4FF"/>
-        <stop offset="100%" stopColor="#7C5CFC"/>
+        <stop offset="0%"   style={{ stopColor: 'var(--accent-1)' }}/>
+        <stop offset="100%" style={{ stopColor: 'var(--accent-2)' }}/>
       </linearGradient>
       <linearGradient id="logoBg" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%"   stopColor="#0D1220"/>
+        <stop offset="0%"   stopColor="#120E18"/>
         <stop offset="100%" stopColor="#080B12"/>
       </linearGradient>
       <linearGradient id="logoBorder" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%"   stopColor="#00D4FF" stopOpacity="0.7"/>
-        <stop offset="100%" stopColor="#7C5CFC" stopOpacity="0.7"/>
+        <stop offset="0%"   style={{ stopColor: 'var(--accent-1)', stopOpacity: 0.75 }}/>
+        <stop offset="100%" style={{ stopColor: 'var(--accent-2)', stopOpacity: 0.75 }}/>
       </linearGradient>
       <filter id="logoGlow">
         <feGaussianBlur stdDeviation="5" result="blur"/>

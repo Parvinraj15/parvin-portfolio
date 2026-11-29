@@ -1,15 +1,16 @@
 import { motion } from 'framer-motion'
 import { ArrowRight, Download, Linkedin, Github, Mail, Sparkles } from 'lucide-react'
+import { SiOpenjdk, SiSpringboot, SiReact, SiMysql, SiJavascript } from 'react-icons/si'
 import { useState } from 'react'
 import profileImg from '../assets/profile.jpg'
 import Logo from './Logo'
 
 const floatingTech = [
-  { label: 'Java',        angle: 0   },
-  { label: 'Spring Boot', angle: 72  },
-  { label: 'React.js',   angle: 144 },
-  { label: 'MySQL',       angle: 216 },
-  { label: 'JavaScript',  angle: 288 },
+  { label: 'Java',        Icon: SiOpenjdk },
+  { label: 'Spring Boot', Icon: SiSpringboot },
+  { label: 'React.js',    Icon: SiReact },
+  { label: 'MySQL',       Icon: SiMysql },
+  { label: 'JavaScript',  Icon: SiJavascript },
 ]
 
 const socials = [
@@ -25,8 +26,14 @@ const Hero = () => {
     <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden">
 
       {/* Background orbs */}
-      <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-red-900/[0.08] rounded-full blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-red-700/[0.06] rounded-full blur-[100px] pointer-events-none" />
+      <div
+        className="absolute top-1/4 left-1/4 w-96 h-96 rounded-full blur-[120px] pointer-events-none"
+        style={{ background: 'rgba(var(--accent-rgb), 0.1)' }}
+      />
+      <div
+        className="absolute bottom-1/4 right-1/4 w-80 h-80 rounded-full blur-[100px] pointer-events-none"
+        style={{ background: 'rgba(var(--accent2-rgb), 0.08)' }}
+      />
 
       <div className="section-container w-full pt-24 flex flex-col items-center text-center">
 
@@ -41,7 +48,8 @@ const Hero = () => {
             animate={{ y: [0, -6, 0] }}
             transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
             whileHover={{ scale: 1.1, rotate: 3 }}
-            className="inline-block cursor-pointer rounded-3xl shadow-[0_0_40px_rgba(0,212,255,0.2),0_0_80px_rgba(124,92,252,0.1)]"
+            className="inline-block cursor-pointer rounded-3xl"
+            style={{ boxShadow: '0 0 40px rgba(var(--accent-rgb), 0.22), 0 0 80px rgba(var(--accent2-rgb), 0.12)' }}
           >
             <Logo size={100} />
           </motion.div>
@@ -52,15 +60,19 @@ const Hero = () => {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#FF4444]/25 bg-[#FF4444]/[0.07] mb-7"
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-7"
+          style={{
+            border: '1px solid rgba(var(--accent-rgb), 0.28)',
+            background: 'rgba(var(--accent-rgb), 0.08)',
+          }}
         >
-          <Sparkles size={14} className="text-[#FF6B6B]" />
-          <span className="text-[#FF6B6B] font-space text-xs font-semibold tracking-widest uppercase">
+          <Sparkles size={14} style={{ color: 'var(--accent-soft)' }} />
+          <span className="font-space text-xs font-semibold tracking-widest uppercase" style={{ color: 'var(--accent-soft)' }}>
             Open to Opportunities
           </span>
         </motion.div>
 
-        {/* Profile image — centered at top */}
+        {/* Profile image — centered */}
         <motion.div
           initial={{ opacity: 0, scale: 0.85 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -73,7 +85,7 @@ const Hero = () => {
             transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
             className="absolute -inset-3 rounded-full"
             style={{
-              background: 'conic-gradient(from 0deg, transparent 0%, #FF4444 25%, transparent 50%, #FF8C00 75%, transparent 100%)',
+              background: 'conic-gradient(from 0deg, transparent 0%, var(--accent-1) 25%, transparent 50%, var(--accent-2) 75%, transparent 100%)',
               opacity: hovered ? 0.7 : 0.3,
               transition: 'opacity 0.4s',
             }}
@@ -84,7 +96,7 @@ const Hero = () => {
             animate={{ scale: [1, 1.08, 1], opacity: [0.3, 0.6, 0.3] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
             className="absolute -inset-6 rounded-full blur-xl pointer-events-none"
-            style={{ background: 'radial-gradient(circle, rgba(255,68,68,0.25) 0%, transparent 70%)' }}
+            style={{ background: 'radial-gradient(circle, rgba(var(--accent-rgb), 0.28) 0%, transparent 70%)' }}
           />
 
           {/* Photo */}
@@ -95,10 +107,10 @@ const Hero = () => {
             transition={{ type: 'spring', stiffness: 280, damping: 20 }}
             className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-full overflow-hidden border-4 cursor-pointer"
             style={{
-              borderColor: hovered ? 'rgba(255,68,68,0.6)' : 'rgba(255,255,255,0.1)',
+              borderColor: hovered ? 'rgba(var(--accent-rgb), 0.65)' : 'rgba(255,255,255,0.12)',
               boxShadow: hovered
-                ? '0 0 50px rgba(255,68,68,0.4), 0 20px 60px rgba(0,0,0,0.5)'
-                : '0 0 30px rgba(255,68,68,0.15), 0 16px 48px rgba(0,0,0,0.5)',
+                ? '0 0 50px rgba(var(--accent-rgb), 0.4), 0 20px 60px rgba(0,0,0,0.5)'
+                : '0 0 30px rgba(var(--accent-rgb), 0.16), 0 16px 48px rgba(0,0,0,0.5)',
               transition: 'border-color 0.3s, box-shadow 0.3s',
             }}
           >
@@ -115,10 +127,10 @@ const Hero = () => {
               animate={{ opacity: hovered ? 1 : 0 }}
               transition={{ duration: 0.3 }}
               className="absolute inset-0 flex flex-col items-center justify-end pb-4"
-              style={{ background: 'linear-gradient(to top, rgba(26,5,5,0.85) 0%, transparent 60%)' }}
+              style={{ background: 'linear-gradient(to top, rgba(0,0,0,0.82) 0%, transparent 60%)' }}
             >
               <p className="text-white text-xs font-semibold">M. Parvin</p>
-              <p className="text-[#FF6B6B] text-[10px]">Java Full Stack Dev</p>
+              <p className="text-[10px]" style={{ color: 'var(--accent-soft)' }}>Java Full Stack Dev</p>
             </motion.div>
           </motion.div>
         </motion.div>
@@ -141,11 +153,11 @@ const Hero = () => {
           transition={{ duration: 0.5, delay: 0.4 }}
           className="flex items-center justify-center gap-3 mb-6"
         >
-          <div className="h-[2px] w-10 rounded-full" style={{ background: 'linear-gradient(to right, #FF4444, #FF8C00)' }} />
+          <div className="h-[2px] w-10 rounded-full" style={{ background: 'linear-gradient(to right, var(--accent-1), var(--accent-2))' }} />
           <h2 className="font-sora text-lg sm:text-xl text-[#A0AAB8] font-medium">
             Java Full Stack Developer
           </h2>
-          <div className="h-[2px] w-10 rounded-full" style={{ background: 'linear-gradient(to left, #FF4444, #FF8C00)' }} />
+          <div className="h-[2px] w-10 rounded-full" style={{ background: 'linear-gradient(to left, var(--accent-1), var(--accent-2))' }} />
         </motion.div>
 
         {/* Description */}
@@ -177,28 +189,29 @@ const Hero = () => {
           </a>
         </motion.div>
 
-        {/* Tech floating badges — horizontal row on mobile, hidden on small */}
+        {/* Tech badges with icons */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.8 }}
-          className="flex flex-wrap justify-center gap-2 mb-8"
+          className="flex flex-wrap justify-center gap-2.5 mb-8"
         >
-          {floatingTech.map(({ label }, i) => (
+          {floatingTech.map(({ label, Icon }, i) => (
             <motion.div
               key={label}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.8 + i * 0.08 }}
-              whileHover={{ scale: 1.1, y: -3 }}
-              className="px-3 py-1.5 rounded-lg border text-xs font-medium cursor-default"
+              whileHover={{ scale: 1.08, y: -3 }}
+              className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-medium cursor-default"
               style={{
-                background: 'rgba(255,68,68,0.06)',
-                border: '1px solid rgba(255,68,68,0.18)',
-                color: '#FF8080',
+                background: 'rgba(var(--accent-rgb), 0.07)',
+                border: '1px solid rgba(var(--accent-rgb), 0.22)',
+                color: 'var(--accent-soft)',
               }}
             >
-              {label}
+              <Icon className="w-3.5 h-3.5" />
+              <span>{label}</span>
             </motion.div>
           ))}
         </motion.div>
@@ -219,11 +232,10 @@ const Hero = () => {
               rel="noopener noreferrer"
               aria-label={label}
               className="w-10 h-10 rounded-xl border border-white/[0.08] bg-white/[0.03] flex items-center justify-center text-[#A0AAB8] transition-all duration-300"
-              style={{}}
               onMouseEnter={e => {
-                e.currentTarget.style.color = '#FF6B6B'
-                e.currentTarget.style.borderColor = 'rgba(255,68,68,0.35)'
-                e.currentTarget.style.boxShadow = '0 0 16px rgba(255,68,68,0.2)'
+                e.currentTarget.style.color = 'var(--accent-soft)'
+                e.currentTarget.style.borderColor = 'rgba(var(--accent-rgb), 0.4)'
+                e.currentTarget.style.boxShadow = '0 0 16px rgba(var(--accent-rgb), 0.22)'
               }}
               onMouseLeave={e => {
                 e.currentTarget.style.color = '#A0AAB8'
@@ -244,8 +256,8 @@ const Hero = () => {
           className="mt-10 bg-white/[0.03] border border-white/[0.06] rounded-xl px-5 py-3"
         >
           <code className="text-xs font-code">
-            <span style={{ color: '#FF6B6B' }}>class </span>
-            <span style={{ color: '#FF8C00' }}>Developer </span>
+            <span style={{ color: 'var(--accent-1)' }}>class </span>
+            <span style={{ color: 'var(--accent-2)' }}>Developer </span>
             <span className="text-white">{'{ '}</span>
             <span className="text-[#A0AAB8]">Java • Spring Boot • React.js</span>
             <span className="text-white">{' }'}</span>
