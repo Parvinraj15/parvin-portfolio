@@ -171,7 +171,7 @@ const Hero = () => {
             Explore My Projects
             <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" />
           </a>
-          <a href="/resume.pdf" download="Parvin_Resume.pdf" className="btn-outline">
+          <a href={`${import.meta.env.BASE_URL}resume.pdf`} download="Parvin_Resume.pdf" className="btn-outline">
             <Download size={17} />
             Download Resume
           </a>
