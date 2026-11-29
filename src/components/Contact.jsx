@@ -37,45 +37,37 @@ const Contact = () => {
   }
 
   const handleSubmit = async (e) => {
-    e.preventDefault()
-    const errs = validate()
-    setErrors(errs)
-    if (Object.keys(errs).length > 0) return
-
-    setStatus('sending')
-
+    e.preventDefault();
+    const errs = validate();
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+    setStatus('sending');
     try {
-      const res = await fetch('https://formsubmit.co/ajax/parvinbavin145@gmail.com', {
+      const data = new URLSearchParams();
+      data.append('name', form.name);
+      data.append('email', form.email);
+      data.append('subject', form.subject);
+      data.append('message', form.message);
+      const response = await fetch('https://formsubmit.co/ajax/parvinbavin145@gmail.com', {
         method: 'POST',
         headers: {
-          'Content-Type': 'application/json',
           'Accept': 'application/json',
+          'Content-Type': 'application/x-www-form-urlencoded',
         },
-        body: JSON.stringify({
-          name:     form.name,
-          email:    form.email,
-          _replyto: form.email,
-          _subject: `Portfolio Contact: ${form.subject}`,
-          message:  form.message,
-          _template: 'table',
-        }),
-      })
-
-      const data = await res.json()
-
-      if (res.ok && (data.success === true || data.success === 'true')) {
-        setStatus('success')
-        setForm({ name: '', email: '', subject: '', message: '' })
-        setTimeout(() => setStatus(''), 6000)
+        body: data,
+      });
+      const result = await response.json();
+      if (result.success) {
+        setStatus('success');
+        setForm({ name: '', email: '', subject: '', message: '' });
       } else {
-        setStatus('error')
-        setTimeout(() => setStatus(''), 5000)
+        setStatus('error');
       }
-    } catch {
-      setStatus('error')
-      setTimeout(() => setStatus(''), 5000)
+    } catch (e) {
+      setStatus('error');
     }
-  }
+    setTimeout(() => setStatus(''), 5000);
+  };
 
   const inputCls = (f) =>
     `w-full bg-white/[0.03] border ${errors[f] ? 'border-red-500/50 focus:border-red-500/70' : 'border-white/[0.08] focus:border-[#FF4444]/40'} rounded-xl px-4 py-3 text-sm text-white placeholder-[#A0AAB8]/50 focus:outline-none focus:bg-white/[0.05] transition-all duration-200`
@@ -117,7 +109,7 @@ const Contact = () => {
 
           {/* Contact Form */}
           <motion.div custom={2} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={fadeUp}>
-            <form onSubmit={handleSubmit} noValidate className="glass-card p-6 sm:p-8 space-y-4">
+            <form onSubmit={handleSubmit} method="POST" action="https://formsubmit.co/parvinbavin145@gmail.com" noValidate className="glass-card p-6 sm:p-8 space-y-4">
               {/* Name + Email row */}
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
