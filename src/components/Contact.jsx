@@ -109,15 +109,28 @@ const Contact = () => {
 
           {/* Contact Form */}
           <motion.div custom={2} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={fadeUp}>
-            <form onSubmit={handleSubmit} method="POST" action="https://formsubmit.co/parvinbavin145@gmail.com" noValidate className="glass-card p-6 sm:p-8 space-y-4">
+          <form onSubmit={handleSubmit} method="POST" action="https://formsubmit.co/parvinbavin145@gmail.com" noValidate className="glass-card p-6 sm:p-8 space-y-4">
+          {/* Disable verification */}
+          <input type="hidden" name="_captcha" value="false" />
+          {/* Redirect back to #contact after success */}
+          <input type="hidden" name="_next" value="https://parvinraj15.github.io/parvin-portfolio/#contact" />
+          {/* Default email subject */}
+          <input type="hidden" name="_subject" value="Portfolio Contact Message" />
+>
               {/* Name + Email row */}
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
                   <div className="relative">
                     <User size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A0AAB8]/50 pointer-events-none" />
-                    <input type="text" placeholder="Your Name" value={form.name}
-                      onChange={e => { setForm({ ...form, name: e.target.value }); setErrors(prev => ({...prev, name: ''})) }}
-                      className={`${inputCls('name')} !pl-10`} />
+                    // Input fields now include name attributes so FormSubmit receives the data.
+<input
+  type="text"
+  name="name"
+  placeholder="Your Name"
+  value={form.name}
+  onChange={e => { setForm({ ...form, name: e.target.value }); setErrors(prev => ({...prev, name: ''})); }}
+  className={`${inputCls('name')} !pl-10`}
+/>
                   </div>
                   {errors.name && <p className="text-red-400 text-xs mt-1 flex items-center gap-1"><AlertCircle size={12}/>{errors.name}</p>}
                 </div>
