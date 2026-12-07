@@ -2,10 +2,14 @@ import { motion, useInView } from 'framer-motion'
 import { useRef, useState } from 'react'
 import { Mail, Phone, MapPin, Linkedin, Send, User, AtSign, FileText, MessageSquare, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
 
+const RECIPIENT_EMAIL = 'parvinbavin145@gmail.com'
+const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`
+const FORMSUBMIT_POST_URL = `https://formsubmit.co/${RECIPIENT_EMAIL}`
+
 const contactInfo = [
   { icon: User,     label: 'Name',     value: 'M. Parvin' },
-  { icon: Mail,     label: 'Email',    value: 'parvinbavin145@gmail.com', href: 'mailto:parvinbavin145@gmail.com' },
-  { icon: Phone,    label: 'Phone',    value: '+91 9025084941',           href: 'tel:+919025084941' },
+  { icon: Mail,     label: 'Email',    value: RECIPIENT_EMAIL, href: `mailto:${RECIPIENT_EMAIL}` },
+  { icon: Phone,    label: 'Phone',    value: '+91 9025084941', href: 'tel:+919025084941' },
   { icon: MapPin,   label: 'Location', value: 'Velachery, Chennai, India' },
   { icon: Linkedin, label: 'LinkedIn', value: 'linkedin.com/in/parvin-m-37359236b', href: 'https://www.linkedin.com/in/parvin-m-37359236b/' },
 ]
@@ -19,64 +23,127 @@ const fadeUp = {
 }
 
 const Contact = () => {
-  const ref    = useRef(null)
-  const inView = useInView(ref, { once: true, margin: '-60px' })
+  const ref     = useRef(null)
+  const formRef = useRef(null)
+  const inView  = useInView(ref, { once: true, margin: '-60px' })
 
-  const [form,   setForm]   = useState({ name: '', email: '', subject: '', message: '' })
-  const [errors, setErrors] = useState({})
-  const [status, setStatus] = useState('') // '' | 'sending' | 'success' | 'error'
+  const [form,        setForm]        = useState({ name: '', email: '', subject: '', message: '' })
+  const [errors,      setErrors]      = useState({})
+  const [status,      setStatus]      = useState('') // '' | 'sending' | 'success' | 'error'
+  const [errorDetail, setErrorDetail] = useState('')
 
   const validate = () => {
     const errs = {}
     if (!form.name.trim())    errs.name    = 'Name is required'
     if (!form.email.trim())   errs.email   = 'Email is required'
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) errs.email = 'Invalid email address'
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim())) errs.email = 'Invalid email address'
     if (!form.subject.trim()) errs.subject = 'Subject is required'
     if (!form.message.trim()) errs.message = 'Message is required'
     return errs
   }
 
+  const focusFirstInvalid = (errs) => {
+    const order = ['name', 'email', 'subject', 'message']
+    const firstKey = order.find((k) => errs[k])
+    if (firstKey && formRef.current) {
+      const el = formRef.current.querySelector(`[name="${firstKey}"]`)
+      el?.focus()
+    }
+  }
+
+  const buildMailtoHref = () => {
+    const subj = encodeURIComponent(form.subject.trim() || 'Portfolio Inquiry')
+    const body = encodeURIComponent(
+      `Name: ${form.name.trim()}\nEmail: ${form.email.trim()}\n\n${form.message.trim()}`
+    )
+    return `mailto:${RECIPIENT_EMAIL}?subject=${subj}&body=${body}`
+  }
+
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    const errs = validate();
-    setErrors(errs);
-    if (Object.keys(errs).length > 0) return;
-    setStatus('sending');
+    e.preventDefault()
+    const errs = validate()
+    setErrors(errs)
+    setErrorDetail('')
+    if (Object.keys(errs).length > 0) {
+      focusFirstInvalid(errs)
+      return
+    }
+
+    setStatus('sending')
+
+    // Use FormData without setting a custom Content-Type header so browsers treat it
+    // as a CORS-safelisted simple request (avoids OPTIONS preflight rejections).
+    const payload = new FormData()
+    payload.append('name', form.name.trim())
+    payload.append('email', form.email.trim())
+    payload.append('subject', form.subject.trim())
+    payload.append('message', form.message.trim())
+    payload.append('_replyto', form.email.trim())
+    payload.append('_subject', `Portfolio Contact: ${form.subject.trim()}`)
+    payload.append('_captcha', 'false')
+    payload.append('_template', 'table')
+    payload.append('_url', window.location.href)
+
     try {
-      const data = new URLSearchParams();
-      data.append('name', form.name);
-      data.append('email', form.email);
-      data.append('subject', form.subject);
-      data.append('message', form.message);
-      const response = await fetch('https://formsubmit.co/ajax/parvinbavin145@gmail.com', {
+      const response = await fetch(FORMSUBMIT_AJAX_URL, {
         method: 'POST',
         headers: {
           'Accept': 'application/json',
-          'Content-Type': 'application/x-www-form-urlencoded',
         },
-        body: data,
-      });
-      const result = await response.json();
-      if (result.success) {
-        setStatus('success');
-        setForm({ name: '', email: '', subject: '', message: '' });
+        body: payload,
+      })
+
+      const result = await response.json().catch(() => ({}))
+      const isSuccess =
+        response.ok && (result.success === true || result.success === 'true')
+
+      if (isSuccess) {
+        setStatus('success')
+        setErrorDetail('')
+        setForm({ name: '', email: '', subject: '', message: '' })
+        setTimeout(() => setStatus(''), 6000)
       } else {
-        setStatus('error');
+        setStatus('error')
+        setErrorDetail(
+          typeof result.message === 'string' && result.message.trim()
+            ? result.message.trim()
+            : 'Unable to deliver right now. Please try again or email me directly.'
+        )
       }
-    } catch (e) {
-      setStatus('error');
+    } catch {
+      // If AJAX CORS is blocked (common before first-time FormSubmit email activation),
+      // submit natively when online so the message still reaches FormSubmit.
+      if (
+        typeof window !== 'undefined' &&
+        navigator.onLine !== false &&
+        window.location.protocol.startsWith('http') &&
+        formRef.current
+      ) {
+        formRef.current.submit()
+        return
+      }
+      setStatus('error')
+      setErrorDetail('Network error while sending. Please try again or email me directly.')
     }
-    setTimeout(() => setStatus(''), 5000);
-  };
+  }
 
   const inputCls = (f) =>
-    `w-full bg-white/[0.03] border ${errors[f] ? 'border-red-500/50 focus:border-red-500/70' : 'border-white/[0.08] focus:border-[#FF4444]/40'} rounded-xl px-4 py-3 text-sm text-white placeholder-[#A0AAB8]/50 focus:outline-none focus:bg-white/[0.05] transition-all duration-200`
+    `w-full min-h-[48px] bg-white/[0.03] border ${
+      errors[f]
+        ? 'border-red-500/50 focus:border-red-500/70'
+        : 'border-white/[0.08] focus:border-[rgba(var(--accent-rgb),0.5)]'
+    } rounded-xl px-4 py-3 text-base sm:text-sm text-white placeholder-[#A0AAB8]/50 focus:outline-none focus:bg-white/[0.05] transition-all duration-200`
+
+  const nextUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}${window.location.pathname}#contact`
+      : 'https://parvinraj15.github.io/parvin-portfolio/#contact'
 
   return (
     <section id="contact" className="relative">
       <div className="section-container" ref={ref}>
         <motion.div initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={fadeUp}>
-          <h2 className="section-heading">Let's <span className="gradient-text">Connect</span></h2>
+          <h2 id="contact-heading" className="section-heading">Let's <span className="gradient-text">Connect</span></h2>
           <p className="section-subheading">
             Have an opportunity or want to discuss a project? Feel free to connect with me.
           </p>
@@ -89,9 +156,11 @@ const Contact = () => {
               const Icon = item.icon
               const inner = (
                 <div className="glass-card p-4 flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
-                    style={{ background: 'rgba(255,68,68,0.1)' }}>
-                    <Icon size={18} style={{ color: '#FF6B6B' }} />
+                  <div
+                    className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                    style={{ background: 'rgba(var(--accent-rgb), 0.1)' }}
+                  >
+                    <Icon size={18} style={{ color: 'var(--accent-soft)' }} aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs text-[#A0AAB8] mb-0.5">{item.label}</p>
@@ -100,7 +169,7 @@ const Contact = () => {
                 </div>
               )
               return item.href ? (
-                <a key={i} href={item.href} target="_blank" rel="noopener noreferrer" className="block hover:scale-[1.02] transition-transform">
+                <a key={i} href={item.href} target={item.href.startsWith('http') ? '_blank' : undefined} rel={item.href.startsWith('http') ? 'noopener noreferrer' : undefined} className="block hover:scale-[1.02] transition-transform">
                   {inner}
                 </a>
               ) : <div key={i}>{inner}</div>
@@ -109,100 +178,191 @@ const Contact = () => {
 
           {/* Contact Form */}
           <motion.div custom={2} initial="hidden" animate={inView ? 'visible' : 'hidden'} variants={fadeUp}>
-          <form onSubmit={handleSubmit} method="POST" action="https://formsubmit.co/parvinbavin145@gmail.com" noValidate className="glass-card p-6 sm:p-8 space-y-4">
-          {/* Disable verification */}
-          <input type="hidden" name="_captcha" value="false" />
-          {/* Redirect back to #contact after success */}
-          <input type="hidden" name="_next" value="https://parvinraj15.github.io/parvin-portfolio/#contact" />
-          {/* Default email subject */}
-          <input type="hidden" name="_subject" value="Portfolio Contact Message" />
->
+            <form
+              ref={formRef}
+              onSubmit={handleSubmit}
+              method="POST"
+              action={FORMSUBMIT_POST_URL}
+              aria-labelledby="contact-heading"
+              noValidate
+              className="glass-card p-6 sm:p-8 space-y-4"
+            >
+              {/* Hidden fields for native fallback submission */}
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_replyto" value={form.email.trim()} />
+              <input
+                type="hidden"
+                name="_subject"
+                value={form.subject.trim() ? `Portfolio Contact: ${form.subject.trim()}` : 'Portfolio Contact Message'}
+              />
+              <input type="hidden" name="_next" value={nextUrl} />
+              {/* Honeypot field hidden from users and assistive tech */}
+              <input type="text" name="_honey" tabIndex={-1} aria-hidden="true" className="hidden" readOnly value="" />
+
               {/* Name + Email row */}
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
+                  <label htmlFor="contact-name" className="sr-only">Your Name</label>
                   <div className="relative">
-                    <User size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A0AAB8]/50 pointer-events-none" />
-                    // Input fields now include name attributes so FormSubmit receives the data.
-<input
-  type="text"
-  name="name"
-  placeholder="Your Name"
-  value={form.name}
-  onChange={e => { setForm({ ...form, name: e.target.value }); setErrors(prev => ({...prev, name: ''})); }}
-  className={`${inputCls('name')} !pl-10`}
-/>
+                    <User size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A0AAB8]/50 pointer-events-none" aria-hidden="true" />
+                    <input
+                      id="contact-name"
+                      type="text"
+                      name="name"
+                      required
+                      autoComplete="name"
+                      enterKeyHint="next"
+                      placeholder="Your Name"
+                      value={form.name}
+                      aria-invalid={Boolean(errors.name)}
+                      aria-describedby={errors.name ? 'contact-name-error' : undefined}
+                      onChange={e => { setForm({ ...form, name: e.target.value }); setErrors(prev => ({ ...prev, name: '' })) }}
+                      className={`${inputCls('name')} !pl-10`}
+                    />
                   </div>
-                  {errors.name && <p className="text-red-400 text-xs mt-1 flex items-center gap-1"><AlertCircle size={12}/>{errors.name}</p>}
+                  {errors.name && (
+                    <p id="contact-name-error" className="text-red-400 text-xs mt-1 flex items-center gap-1" role="alert">
+                      <AlertCircle size={12} aria-hidden="true" />{errors.name}
+                    </p>
+                  )}
                 </div>
+
                 <div>
+                  <label htmlFor="contact-email" className="sr-only">Your Email</label>
                   <div className="relative">
-                    <AtSign size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A0AAB8]/50 pointer-events-none" />
-                    <input type="email" placeholder="Your Email" value={form.email}
-                      onChange={e => { setForm({ ...form, email: e.target.value }); setErrors(prev => ({...prev, email: ''})) }}
-                      className={`${inputCls('email')} !pl-10`} />
+                    <AtSign size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A0AAB8]/50 pointer-events-none" aria-hidden="true" />
+                    <input
+                      id="contact-email"
+                      type="email"
+                      name="email"
+                      required
+                      autoComplete="email"
+                      autoCorrect="off"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      enterKeyHint="next"
+                      placeholder="Your Email"
+                      value={form.email}
+                      aria-invalid={Boolean(errors.email)}
+                      aria-describedby={errors.email ? 'contact-email-error' : undefined}
+                      onChange={e => { setForm({ ...form, email: e.target.value }); setErrors(prev => ({ ...prev, email: '' })) }}
+                      className={`${inputCls('email')} !pl-10`}
+                    />
                   </div>
-                  {errors.email && <p className="text-red-400 text-xs mt-1 flex items-center gap-1"><AlertCircle size={12}/>{errors.email}</p>}
+                  {errors.email && (
+                    <p id="contact-email-error" className="text-red-400 text-xs mt-1 flex items-center gap-1" role="alert">
+                      <AlertCircle size={12} aria-hidden="true" />{errors.email}
+                    </p>
+                  )}
                 </div>
               </div>
 
               {/* Subject */}
               <div>
+                <label htmlFor="contact-subject" className="sr-only">Subject</label>
                 <div className="relative">
-                  <FileText size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A0AAB8]/50 pointer-events-none" />
-                  <input type="text" placeholder="Subject" value={form.subject}
-                    onChange={e => { setForm({ ...form, subject: e.target.value }); setErrors(prev => ({...prev, subject: ''})) }}
-                    className={`${inputCls('subject')} !pl-10`} />
+                  <FileText size={15} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#A0AAB8]/50 pointer-events-none" aria-hidden="true" />
+                  <input
+                    id="contact-subject"
+                    type="text"
+                    name="subject"
+                    required
+                    enterKeyHint="next"
+                    placeholder="Subject"
+                    value={form.subject}
+                    aria-invalid={Boolean(errors.subject)}
+                    aria-describedby={errors.subject ? 'contact-subject-error' : undefined}
+                    onChange={e => { setForm({ ...form, subject: e.target.value }); setErrors(prev => ({ ...prev, subject: '' })) }}
+                    className={`${inputCls('subject')} !pl-10`}
+                  />
                 </div>
-                {errors.subject && <p className="text-red-400 text-xs mt-1 flex items-center gap-1"><AlertCircle size={12}/>{errors.subject}</p>}
+                {errors.subject && (
+                  <p id="contact-subject-error" className="text-red-400 text-xs mt-1 flex items-center gap-1" role="alert">
+                    <AlertCircle size={12} aria-hidden="true" />{errors.subject}
+                  </p>
+                )}
               </div>
 
               {/* Message */}
               <div>
+                <label htmlFor="contact-message" className="sr-only">Your Message</label>
                 <div className="relative">
-                  <MessageSquare size={15} className="absolute left-4 top-4 text-[#A0AAB8]/50 pointer-events-none" />
-                  <textarea rows={5} placeholder="Your Message" value={form.message}
-                    onChange={e => { setForm({ ...form, message: e.target.value }); setErrors(prev => ({...prev, message: ''})) }}
-                    className={`${inputCls('message')} !pl-10 resize-none`} />
+                  <MessageSquare size={15} className="absolute left-4 top-4 text-[#A0AAB8]/50 pointer-events-none" aria-hidden="true" />
+                  <textarea
+                    id="contact-message"
+                    name="message"
+                    rows={5}
+                    required
+                    placeholder="Your Message"
+                    value={form.message}
+                    aria-invalid={Boolean(errors.message)}
+                    aria-describedby={errors.message ? 'contact-message-error' : undefined}
+                    onChange={e => { setForm({ ...form, message: e.target.value }); setErrors(prev => ({ ...prev, message: '' })) }}
+                    className={`${inputCls('message')} !pl-10`}
+                  />
                 </div>
-                {errors.message && <p className="text-red-400 text-xs mt-1 flex items-center gap-1"><AlertCircle size={12}/>{errors.message}</p>}
+                {errors.message && (
+                  <p id="contact-message-error" className="text-red-400 text-xs mt-1 flex items-center gap-1" role="alert">
+                    <AlertCircle size={12} aria-hidden="true" />{errors.message}
+                  </p>
+                )}
               </div>
 
               {/* Submit */}
               <button
                 type="submit"
-                className="btn-primary w-full !justify-center disabled:opacity-60 disabled:cursor-not-allowed"
+                className="btn-primary w-full !justify-center disabled:opacity-60 disabled:cursor-not-allowed touch-manipulation"
                 disabled={status === 'sending'}
               >
                 {status === 'sending' ? (
-                  <><Loader2 size={16} className="animate-spin" /> Sending…</>
+                  <><Loader2 size={16} className="animate-spin" aria-hidden="true" /> Sending…</>
                 ) : (
-                  <><Send size={16} /> Send Message</>
+                  <><Send size={16} aria-hidden="true" /> Send Message</>
                 )}
               </button>
 
-              {/* Success message */}
-              {status === 'success' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center justify-center gap-2 text-green-400 text-sm py-2 px-4 rounded-xl bg-green-500/10 border border-green-500/20"
-                >
-                  <CheckCircle2 size={16} />
-                  Message sent successfully! I'll get back to you soon.
-                </motion.div>
-              )}
+              {/* Status region */}
+              <div aria-live="polite" role="status">
+                {status === 'success' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex items-center justify-center gap-2 text-green-400 text-sm py-2.5 px-4 rounded-xl bg-green-500/10 border border-green-500/20"
+                  >
+                    <CheckCircle2 size={16} aria-hidden="true" />
+                    <span>Message sent successfully! I'll get back to you soon.</span>
+                  </motion.div>
+                )}
 
-              {/* Error message */}
-              {status === 'error' && (
-                <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="flex items-center justify-center gap-2 text-red-400 text-sm py-2 px-4 rounded-xl bg-red-500/10 border border-red-500/20"
-                >
-                  <AlertCircle size={16} />
-                  Failed to send. Please try again or email me directly.
-                </motion.div>
-              )}
+                {status === 'error' && (
+                  <motion.div
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="space-y-2 text-red-300 text-xs sm:text-sm py-3 px-4 rounded-xl bg-red-500/10 border border-red-500/20"
+                  >
+                    <div className="flex items-start gap-2">
+                      <AlertCircle size={16} className="flex-shrink-0 mt-0.5 text-red-400" aria-hidden="true" />
+                      <span>{errorDetail || 'Failed to send. Please try again or email me directly.'}</span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-3 pl-6">
+                      <button
+                        type="button"
+                        onClick={() => formRef.current?.submit()}
+                        className="underline font-semibold text-white hover:text-red-200 min-h-[32px]"
+                      >
+                        Send via Direct Submit
+                      </button>
+                      <a
+                        href={buildMailtoHref()}
+                        className="underline font-semibold text-white hover:text-red-200 min-h-[32px] inline-flex items-center"
+                      >
+                        Open Email App
+                      </a>
+                    </div>
+                  </motion.div>
+                )}
+              </div>
             </form>
           </motion.div>
         </div>

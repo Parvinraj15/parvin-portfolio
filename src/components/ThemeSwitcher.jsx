@@ -23,8 +23,15 @@ const ThemeSwitcher = () => {
     const onOutside = (e) => {
       if (ref.current && !ref.current.contains(e.target)) setOpen(false)
     }
-    document.addEventListener('mousedown', onOutside)
-    return () => document.removeEventListener('mousedown', onOutside)
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    document.addEventListener('pointerdown', onOutside)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onOutside)
+      document.removeEventListener('keydown', onKeyDown)
+    }
   }, [])
 
   const current = themes.find(t => t.id === theme) || themes[0]
@@ -32,16 +39,19 @@ const ThemeSwitcher = () => {
   return (
     <div className="relative" ref={ref}>
       <button
+        type="button"
         onClick={() => setOpen(prev => !prev)}
         aria-label="Switch theme"
+        aria-expanded={open}
         title="Change Theme"
-        className="flex items-center gap-2 px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-white transition-all"
+        className="flex items-center justify-center gap-2 min-w-[44px] min-h-[44px] px-3 py-2 rounded-xl border border-white/10 bg-white/[0.04] hover:bg-white/[0.08] text-xs font-medium text-white transition-colors touch-manipulation"
       >
-        <Palette size={15} style={{ color: current.c1 }} />
+        <Palette size={15} style={{ color: current.c1 }} aria-hidden="true" />
         <span className="hidden lg:inline">Theme</span>
         <span
           className="w-2.5 h-2.5 rounded-full"
           style={{ background: `linear-gradient(135deg, ${current.c1}, ${current.c2})` }}
+          aria-hidden="true"
         />
       </button>
 
@@ -52,7 +62,8 @@ const ThemeSwitcher = () => {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 8, scale: 0.95 }}
             transition={{ duration: 0.16 }}
-            className="absolute right-0 mt-2 w-48 rounded-2xl p-2 glass shadow-2xl z-50"
+            className="absolute right-0 mt-2 w-48 rounded-2xl p-2 border border-white/[0.12] shadow-2xl z-50"
+            style={{ background: 'var(--bg-menu)' }}
           >
             <p className="px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-[#A0AAB8]">
               Select Theme
@@ -63,8 +74,9 @@ const ThemeSwitcher = () => {
                 return (
                   <button
                     key={t.id}
+                    type="button"
                     onClick={() => { setTheme(t.id); setOpen(false) }}
-                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition-all ${
+                    className={`w-full min-h-[40px] flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-medium transition-colors touch-manipulation ${
                       active ? 'bg-white/10 text-white' : 'text-[#A0AAB8] hover:bg-white/[0.05] hover:text-white'
                     }`}
                   >
@@ -72,10 +84,11 @@ const ThemeSwitcher = () => {
                       <span
                         className="w-3.5 h-3.5 rounded-full border border-white/20"
                         style={{ background: `linear-gradient(135deg, ${t.c1}, ${t.c2})` }}
+                        aria-hidden="true"
                       />
                       {t.label}
                     </span>
-                    {active && <Check size={13} style={{ color: t.c1 }} />}
+                    {active && <Check size={13} style={{ color: t.c1 }} aria-hidden="true" />}
                   </button>
                 )
               })}

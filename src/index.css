@@ -6,7 +6,8 @@
 :root,
 [data-theme='crimson'] {
   --bg-primary: #1A0505;
-  --bg-glass: rgba(40, 8, 8, 0.62);
+  --bg-glass: rgba(40, 8, 8, 0.86);
+  --bg-menu: #140404;
   --bg-card: rgba(40, 8, 8, 0.48);
   --accent-1: #FF4444;
   --accent-2: #FF8C00;
@@ -17,7 +18,8 @@
 
 [data-theme='cyber'] {
   --bg-primary: #080B12;
-  --bg-glass: rgba(16, 21, 33, 0.72);
+  --bg-glass: rgba(16, 21, 33, 0.88);
+  --bg-menu: #080B12;
   --bg-card: rgba(21, 28, 43, 0.55);
   --accent-1: #00D4FF;
   --accent-2: #7C5CFC;
@@ -28,7 +30,8 @@
 
 [data-theme='emerald'] {
   --bg-primary: #04140E;
-  --bg-glass: rgba(8, 32, 24, 0.72);
+  --bg-glass: rgba(8, 32, 24, 0.88);
+  --bg-menu: #04140E;
   --bg-card: rgba(10, 38, 28, 0.52);
   --accent-1: #10B981;
   --accent-2: #06B6D4;
@@ -39,7 +42,8 @@
 
 [data-theme='violet'] {
   --bg-primary: #0F071A;
-  --bg-glass: rgba(26, 12, 46, 0.72);
+  --bg-glass: rgba(26, 12, 46, 0.88);
+  --bg-menu: #0F071A;
   --bg-card: rgba(30, 14, 52, 0.52);
   --accent-1: #A855F7;
   --accent-2: #EC4899;
@@ -53,17 +57,46 @@
 
 html {
   scroll-behavior: smooth;
-  scroll-padding-top: 80px;
+  scroll-padding-top: calc(80px + env(safe-area-inset-top, 0px));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   background-color: var(--bg-primary);
   color: #FFFFFF;
-  overflow-x: hidden;
+  overflow-x: clip;
+  overflow-wrap: break-word;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.4s ease;
+}
+
+img, video {
+  max-inline-size: 100%;
+}
+
+:where(a, button, input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent-soft);
+  outline-offset: 2px;
+}
+
+/* Keep browser-autofilled inputs legible on dark glass backgrounds */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus {
+  -webkit-text-fill-color: #FFFFFF;
+  -webkit-box-shadow: 0 0 0 1000px rgba(24, 16, 20, 0.92) inset;
+  caret-color: #FFFFFF;
+  transition: background-color 9999s ease-in-out 0s;
 }
 
 /* ─────────────── Scrollbar ─────────────── */
@@ -147,11 +180,12 @@ body {
 
 .section-heading {
   font-family: 'Outfit', sans-serif;
-  font-size: clamp(2rem, 4vw, 2.75rem);
+  font-size: clamp(1.8rem, 1.3rem + 2vw, 2.75rem);
   font-weight: 800;
   letter-spacing: -0.02em;
   margin-bottom: 1rem;
   text-align: center;
+  text-wrap: balance;
 }
 
 .section-subheading {
@@ -161,6 +195,7 @@ body {
   margin: 0 auto 3.5rem;
   font-size: 1rem;
   line-height: 1.75;
+  text-wrap: pretty;
 }
 
 /* ─────────────── Buttons ─────────────── */
@@ -168,6 +203,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   padding: 13px 28px;
   background: linear-gradient(135deg, var(--accent-1), var(--accent-2));
   color: #fff;
@@ -192,6 +228,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  min-height: 44px;
   padding: 13px 28px;
   background: transparent;
   color: var(--accent-soft);
@@ -248,4 +285,7 @@ body {
 @media (max-width: 768px) {
   .section-container { padding: 70px 16px; }
   .section-heading   { font-size: 1.8rem; }
+  .timeline          { padding-left: 32px; }
+  .timeline::before  { left: 11px; }
+  .timeline-dot      { left: -27px; }
 }
