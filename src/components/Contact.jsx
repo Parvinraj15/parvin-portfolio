@@ -1,10 +1,12 @@
 import { motion, useInView } from 'framer-motion'
 import { useRef, useState } from 'react'
-import { Mail, Phone, MapPin, Linkedin, Send, User, AtSign, FileText, MessageSquare, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react'
+import { Mail, Phone, MapPin, Linkedin, Send, User, AtSign, FileText, MessageSquare, CheckCircle2, AlertCircle, Loader2, Copy, Check } from 'lucide-react'
 
 const RECIPIENT_EMAIL = 'parvinbavin145@gmail.com'
+// Get a free key at https://web3forms.com with parvinbavin145@gmail.com and paste it below:
+const WEB3FORMS_ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_ACCESS_KEY || ''
+const WEB3FORMS_API_URL = 'https://api.web3forms.com/submit'
 const FORMSUBMIT_AJAX_URL = `https://formsubmit.co/ajax/${RECIPIENT_EMAIL}`
-const FORMSUBMIT_POST_URL = `https://formsubmit.co/${RECIPIENT_EMAIL}`
 
 const contactInfo = [
   { icon: User,     label: 'Name',     value: 'M. Parvin' },
@@ -31,6 +33,7 @@ const Contact = () => {
   const [errors,      setErrors]      = useState({})
   const [status,      setStatus]      = useState('') // '' | 'sending' | 'success' | 'error'
   const [errorDetail, setErrorDetail] = useState('')
+  const [copied,      setCopied]      = useState(false)
 
   const validate = () => {
     const errs = {}
@@ -59,6 +62,16 @@ const Contact = () => {
     return `mailto:${RECIPIENT_EMAIL}?subject=${subj}&body=${body}`
   }
 
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(RECIPIENT_EMAIL)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    } catch {
+      // Clipboard API unavailable
+    }
+  }
+
   const handleSubmit = async (e) => {
     e.preventDefault()
     const errs = validate()
@@ -71,35 +84,55 @@ const Contact = () => {
 
     setStatus('sending')
 
-    // Use FormData without setting a custom Content-Type header so browsers treat it
-    // as a CORS-safelisted simple request (avoids OPTIONS preflight rejections).
-    const payload = new FormData()
-    payload.append('name', form.name.trim())
-    payload.append('email', form.email.trim())
-    payload.append('subject', form.subject.trim())
-    payload.append('message', form.message.trim())
-    payload.append('_replyto', form.email.trim())
-    payload.append('_subject', `Portfolio Contact: ${form.subject.trim()}`)
-    payload.append('_captcha', 'false')
-    payload.append('_template', 'table')
-    payload.append('_url', window.location.href)
-
     try {
+      if (WEB3FORMS_ACCESS_KEY) {
+        const payload = new FormData()
+        payload.append('access_key', WEB3FORMS_ACCESS_KEY)
+        payload.append('from_name', 'Portfolio Contact Form')
+        payload.append('name', form.name.trim())
+        payload.append('email', form.email.trim())
+        payload.append('replyto', form.email.trim())
+        payload.append('subject', `Portfolio Contact: ${form.subject.trim()}`)
+        payload.append('message', form.message.trim())
+
+        const response = await fetch(WEB3FORMS_API_URL, {
+          method: 'POST',
+          headers: { 'Accept': 'application/json' },
+          body: payload,
+        })
+        const result = await response.json().catch(() => ({}))
+        if (response.ok && result.success === true) {
+          setStatus('success')
+          setForm({ name: '', email: '', subject: '', message: '' })
+          setTimeout(() => setStatus(''), 6000)
+          return
+        }
+        throw new Error(result.message || 'Web3Forms delivery failed.')
+      }
+
+      // Secondary relay when Web3Forms key is not yet configured
+      const payload = new FormData()
+      payload.append('name', form.name.trim())
+      payload.append('email', form.email.trim())
+      payload.append('subject', form.subject.trim())
+      payload.append('message', form.message.trim())
+      payload.append('_replyto', form.email.trim())
+      payload.append('_subject', `Portfolio Contact: ${form.subject.trim()}`)
+      payload.append('_captcha', 'false')
+      payload.append('_template', 'table')
+      payload.append('_url', window.location.href)
+
       const response = await fetch(FORMSUBMIT_AJAX_URL, {
         method: 'POST',
-        headers: {
-          'Accept': 'application/json',
-        },
+        headers: { 'Accept': 'application/json' },
         body: payload,
       })
-
       const result = await response.json().catch(() => ({}))
       const isSuccess =
         response.ok && (result.success === true || result.success === 'true')
 
       if (isSuccess) {
         setStatus('success')
-        setErrorDetail('')
         setForm({ name: '', email: '', subject: '', message: '' })
         setTimeout(() => setStatus(''), 6000)
       } else {
@@ -107,23 +140,14 @@ const Contact = () => {
         setErrorDetail(
           typeof result.message === 'string' && result.message.trim()
             ? result.message.trim()
-            : 'Unable to deliver right now. Please try again or email me directly.'
+            : 'The email relay is temporarily unavailable. Use "Open Email App" below to send your message directly.'
         )
       }
     } catch {
-      // If AJAX CORS is blocked (common before first-time FormSubmit email activation),
-      // submit natively when online so the message still reaches FormSubmit.
-      if (
-        typeof window !== 'undefined' &&
-        navigator.onLine !== false &&
-        window.location.protocol.startsWith('http') &&
-        formRef.current
-      ) {
-        formRef.current.submit()
-        return
-      }
       setStatus('error')
-      setErrorDetail('Network error while sending. Please try again or email me directly.')
+      setErrorDetail(
+        'The email relay server is currently unreachable. Click "Open Email App" below to send your message directly.'
+      )
     }
   }
 
@@ -133,11 +157,6 @@ const Contact = () => {
         ? 'border-red-500/50 focus:border-red-500/70'
         : 'border-white/[0.08] focus:border-[rgba(var(--accent-rgb),0.5)]'
     } rounded-xl px-4 py-3 text-base sm:text-sm text-white placeholder-[#A0AAB8]/50 focus:outline-none focus:bg-white/[0.05] transition-all duration-200`
-
-  const nextUrl =
-    typeof window !== 'undefined'
-      ? `${window.location.origin}${window.location.pathname}#contact`
-      : 'https://parvinraj15.github.io/parvin-portfolio/#contact'
 
   return (
     <section id="contact" className="relative">
@@ -181,24 +200,12 @@ const Contact = () => {
             <form
               ref={formRef}
               onSubmit={handleSubmit}
-              method="POST"
-              action={FORMSUBMIT_POST_URL}
               aria-labelledby="contact-heading"
               noValidate
               className="glass-card p-6 sm:p-8 space-y-4"
             >
-              {/* Hidden fields for native fallback submission */}
-              <input type="hidden" name="_captcha" value="false" />
-              <input type="hidden" name="_template" value="table" />
-              <input type="hidden" name="_replyto" value={form.email.trim()} />
-              <input
-                type="hidden"
-                name="_subject"
-                value={form.subject.trim() ? `Portfolio Contact: ${form.subject.trim()}` : 'Portfolio Contact Message'}
-              />
-              <input type="hidden" name="_next" value={nextUrl} />
               {/* Honeypot field hidden from users and assistive tech */}
-              <input type="text" name="_honey" tabIndex={-1} aria-hidden="true" className="hidden" readOnly value="" />
+              <input type="checkbox" name="botcheck" tabIndex={-1} aria-hidden="true" className="hidden" readOnly checked={false} />
 
               {/* Name + Email row */}
               <div className="grid sm:grid-cols-2 gap-4">
@@ -339,26 +346,28 @@ const Contact = () => {
                   <motion.div
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="space-y-2 text-red-300 text-xs sm:text-sm py-3 px-4 rounded-xl bg-red-500/10 border border-red-500/20"
+                    className="space-y-2.5 text-red-200 text-xs sm:text-sm py-3 px-4 rounded-xl bg-red-500/10 border border-red-500/25"
                   >
                     <div className="flex items-start gap-2">
                       <AlertCircle size={16} className="flex-shrink-0 mt-0.5 text-red-400" aria-hidden="true" />
                       <span>{errorDetail || 'Failed to send. Please try again or email me directly.'}</span>
                     </div>
                     <div className="flex flex-wrap items-center gap-3 pl-6">
-                      <button
-                        type="button"
-                        onClick={() => formRef.current?.submit()}
-                        className="underline font-semibold text-white hover:text-red-200 min-h-[32px]"
-                      >
-                        Send via Direct Submit
-                      </button>
                       <a
                         href={buildMailtoHref()}
-                        className="underline font-semibold text-white hover:text-red-200 min-h-[32px] inline-flex items-center"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 font-semibold text-white min-h-[36px] transition-colors"
                       >
+                        <Mail size={14} aria-hidden="true" />
                         Open Email App
                       </a>
+                      <button
+                        type="button"
+                        onClick={copyEmail}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/10 font-medium text-[#E2E8F0] min-h-[36px] transition-colors"
+                      >
+                        {copied ? <Check size={14} className="text-green-400" aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                        {copied ? 'Email Copied!' : RECIPIENT_EMAIL}
+                      </button>
                     </div>
                   </motion.div>
                 )}
